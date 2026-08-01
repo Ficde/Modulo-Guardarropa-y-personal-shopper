@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio de Repaso - FICDE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+        .module-tag {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+
+        .fede-avatar-large:hover { transform: scale(1.1); }
+
+        .fede-avatar-large img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            font-size: 3rem; margin-bottom: 15px;
+            background: rgba(19, 66, 82, 0.1);
+            width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        .block-desc { color: var(--texto-secundario); font-size: 0.9rem; line-height: 1.5; }
+
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+        }
+
+        .tutor-bubble::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            border-width: 0 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .act-badge {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+
+        .act-instruction { font-size: 1.1rem; color: var(--texto-secundario); margin-bottom: 30px; }
+
+        .student-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--ficde-azul-dark);
+            transition: all 0.3s;
+        }
+
+        .student-input:focus { background: white; border-color: var(--ficde-naranja); outline: none; }
+
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid var(--ficde-naranja);
+            background: transparent;
+            font-weight: 700;
+            color: var(--ficde-azul-dark);
+            text-align: center;
+            width: 150px;
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white;
+            box-shadow: 0 6px 20px rgba(230, 129, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); }
+
+        .btn-back {
+            background: transparent;
+            color: var(--texto-secundario);
+            box-shadow: none;
+            border: 2px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover { background: #e0e0e0; color: var(--ficde-azul-dark); }
+
+        .traffic-row, .checklist-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); transform: translateX(5px); }
+
+        .traffic-btn {
+            width: 35px; height: 35px;
+            border-radius: 50%; border: 2px solid #ddd;
+            cursor: pointer;
+            opacity: 0.3;
+        }
+
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); border-color: var(--ficde-azul-dark); }
+
+        .bg-green { background: #4CAF50; }
+
+        .bg-yellow { background: #FFC107; }
+
+        .bg-red { background: #f44336; }
+
+        .check-box {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); border-color: var(--ficde-naranja); color: white; }
+
+        .feedback-area {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideUp 0.4s;
+        }
+
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 6px solid var(--verde-exito); }
+
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 6px solid #ef6c00; }
+
+        .feedback-fail { background: #cfd8dc; color: #37474f; border-left: 6px solid #455a64; }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .activity-screen { grid-template-columns: 1fr; }
+            .tutor-sidebar { display: flex; align-items: center; gap: 20px; }
+            .fede-avatar-large { width: 80px; height: 80px; }
+            .tutor-bubble::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUDIOS MP3 - Todos en la misma carpeta -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="chill-study-desk-focus-concentration-lofi-451180.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="saludoInicial" preload="auto" src="saludoinicial.mp3"></audio>
+    <audio id="mensaje1Ejercicios" preload="auto" src="mensaje1ejercicios.mp3"></audio>
+    <audio id="mensaje2Ejercicios" preload="auto" src="mensaje2ejercicios.mp3"></audio>
+    <audio id="mensaje3Ejercicios" preload="auto" src="mensaje3ejercicios.mp3"></audio>
+    <audio id="mensaje4Ejercicios" preload="auto" src="mensaje4ejercicios.mp3"></audio>
+    <audio id="respuestaCorrecta" preload="auto" src="respuestacorrecta.mp3"></audio>
+    <audio id="primerError" preload="auto" src="primererror.mp3"></audio>
+    <audio id="segundoError" preload="auto" src="segundoerror.mp3"></audio>
+    <audio id="loLograste" preload="auto" src="lolograste.mp3"></audio>
+
+    <audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+    <audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+    <audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+
+    <button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+                <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+            </div>
+            <div class="module-tag">Modulo Guardarropa y personal shopper</header>
+        <div id="selectionScreen">
+            <div class="welcome-card">
+                <div class="fede-avatar-large" onclick="playAudio('saludoInicial')">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+                <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+            </div>
+
+            <div class="blocks-grid">
+                <div class="block-card" onclick="startModule('sintesis')">
+                    <div class="block-icon">🧠</div>
+                    <div class="block-title">Síntesis</div>
+                    <div class="block-desc">Este bloque introduce los fundamentos del guardarropa funcional y el rol del personal shopper en la organización, selección y optimización de prendas.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('analisis')">
+                    <div class="block-icon">🔍</div>
+                    <div class="block-title">Análisis Crítico</div>
+                    <div class="block-desc">Este bloque profundiza en la toma de decisiones dentro del guardarropa, el consumo estratégico y la intervención profesional del personal shopper.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('escenarios')">
+                    <div class="block-icon">🎬</div>
+                    <div class="block-title">Escenarios</div>
+                    <div class="block-desc">Este bloque plantea situaciones reales vinculadas a la organización del guardarropa y asesoramiento profesional para evaluar decisiones y conductas.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('practica')">
+                    <div class="block-icon">⚡</div>
+                    <div class="block-title">Práctica</div>
+                    <div class="block-desc">Este bloque propone acciones concretas para aplicar organización, selección estratégica y asesoramiento en la gestión del guardarropa.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="activityScreen" class="activity-screen">
+            <div class="tutor-sidebar">
+                <div class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <div style="flex:1;">
+                    <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                    <div class="tutor-bubble" id="tutorMessage"></div>
+                </div>
+            </div>
+
+            <div class="activity-content" id="activityContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GESTIÓN DE AUDIO MP3 =====
+        const audioFiles = {
+            saludoInicial: document.getElementById('saludoInicial'),
+            mensaje1: document.getElementById('mensaje1Ejercicios'),
+            mensaje2: document.getElementById('mensaje2Ejercicios'),
+            mensaje3: document.getElementById('mensaje3Ejercicios'),
+            mensaje4: document.getElementById('mensaje4Ejercicios'),
+            correcto: document.getElementById('respuestaCorrecta'),
+            error1: document.getElementById('primerError'),
+            error2: document.getElementById('segundoError'),
+            lolograste: document.getElementById('loLograste')
+        };
+
+        function playAudio(audioKey) {
+            if (audioFiles[audioKey]) {
+                audioFiles[audioKey].currentTime = 0;
+                audioFiles[audioKey].play().catch(err => console.log('Error al reproducir audio:', err));
+            }
+        }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSoundEl = document.getElementById('clickSound');
+        const successSoundEl = document.getElementById('successSound');
+        const hoverSoundEl = document.getElementById('hoverSound');
+
+        let musicOn = false;
+        let audioUnlocked = false;
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            [clickSoundEl, successSoundEl, hoverSoundEl].forEach(a => {
+                a.volume = 0;
+                const p = a.play();
+                if (p) p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(()=>{});
+            });
+            audioUnlocked = true;
+        }
+
+        document.addEventListener('pointerdown', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+
+        function toggleMusic() {
+            unlockAudio();
+            if (!musicOn) {
+                bgMusic.volume = 0.1;
+                bgMusic.play().catch(() => {});
+                document.getElementById('musicToggle').innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicToggle').innerText = '🔇';
+            }
+            musicOn = !musicOn;
+        }
+
+        function playSound(type) {
+            if (!audioUnlocked) return;
+            try {
+                if (type === 'click') { clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+                if (type === 'success') { successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+                if (type === 'hover') { hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+            } catch (e) {}
+        }
+
+        function wireUiSounds() {
+            document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .fede-avatar-large').forEach(el => {
+                if (el.dataset.sound === '1') return;
+                el.dataset.sound = '1';
+                el.addEventListener('mouseenter', () => playSound('hover'));
+                el.addEventListener('click', () => playSound('click'));
+            });
+        }
+
+        window.addEventListener('load', wireUiSounds);
+
+        // ===== NORMALIZACIÓN DE TEXTO =====
+        function normalizar(txt) {
+            return txt
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase();
+        }
+
+        // ===== ACTIVIDADES: validaciones de texto simplificadas ===
+const modules = {
+
+    // ===================== SÍNTESIS =====================
+    sintesis: [
+        {
+            type: 'text',
+            badge: 'Concepto de guardarropa funcional',
+            title: 'Organización estratégica',
+            instruction: 'Define qué características debe tener un guardarropa funcional y organizado.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('guardarropa') || v.includes('funcional')) c++;
+                if (v.includes('basa') || v.includes('organizaci') || v.includes('prendas')) c++;
+                return c >= 2;
+            },
+            tutor: 'Pensá en practicidad y uso cotidiano.',
+            explanation: 'Un guardarropa funcional se basa en la organización y funcionalidad para facilitar combinaciones y optimizar el uso de prendas.'
+        },
+        {
+            type: 'text',
+            badge: 'Rol del personal shopper',
+            title: 'Asesoramiento profesional',
+            instruction: 'Señala cuál es la función principal de un personal shopper en la planificación del guardarropa.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('personal')) c++;
+                if (v.includes('shopper') || v.includes('asesoramiento')) c++;
+                if (v.includes('selecci') || v.includes('estrat') || v.includes('estilo')) c++;
+                return c >= 2;
+            },
+            tutor: 'Relacioná orientación profesional con elección de prendas.',
+            explanation: 'El personal shopper brinda asesoramiento en la selección estratégica de prendas según necesidades y estilo.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Elementos de un guardarropa organizado',
+            title: 'Componentes esenciales',
+            instruction: 'Elegí los aspectos que favorecen un guardarropa práctico y eficiente.',
+            items: [
+                { text: 'Clasificación por categorías', correct: true },
+                { text: 'Evaluación de uso frecuente', correct: true },
+                { text: 'Revisión periódica', correct: true },
+                { text: 'Prendas duplicadas sin criterio', correct: false }
+            ],
+            tutor: 'Pensá en orden y optimización.',
+            explanation: 'La clasificación, la evaluación de uso y la revisión periódica mejoran la organización del guardarropa.'
+        },
+        {
+            type: 'text',
+            badge: 'Selección consciente',
+            title: 'Compra estratégica',
+            instruction: 'Explica por qué la compra planificada es clave en la construcción del guardarropa.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('planificaci') || v.includes('compra')) c++;
+                if (v.includes('asegura') || v.includes('coherencia') || v.includes('acumulaci') || v.includes('funcionalidad')) c++;
+                return c >= 2;
+            },
+            tutor: 'Pensá en evitar acumulación innecesaria.',
+            explanation: 'La planificación en la compra asegura coherencia y evita acumulación de prendas sin funcionalidad.'
+        },
+        {
+    type: 'blanks',
+    badge: 'Optimización del guardarropa',
+    title: 'Uso inteligente',
+    instruction: 
+        'Completá las frases.<br><br>' +
+        '1. Un guardarropa eficiente requiere __________ en la selección y __________ en la organización.<br>',
+    blanks: ['criterio', 'orden'],
+    tutor: 'Pensá en decisiones y estructura.',
+    explanation: 'Un guardarropa eficiente requiere criterio en la selección y orden en la organización.'
+},
+        {
+            type: 'text',
+            badge: 'Evaluación de prendas',
+            title: 'Análisis de utilidad',
+            instruction: 'Indica qué criterios deberían considerarse al revisar las prendas del guardarropa.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('consideran') || v.includes('calidad')) &&
+                    (v.includes('utilidad') || v.includes('versatilidad') || v.includes('mantener') || v.includes('funcional'))
+                );
+            },
+            tutor: 'Pensá en frecuencia de uso y combinaciones posibles.',
+            explanation: 'Se consideran utilidad, calidad y versatilidad para mantener un guardarropa funcional.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Funciones del personal shopper',
+            title: 'Intervención profesional',
+            instruction: 'Identificá tareas propias del personal shopper.',
+            items: [
+                { text: 'Diagnóstico del estilo', correct: true },
+                { text: 'Desorganización del guardarropa', correct: false },
+                { text: 'Planificación de compras', correct: true },
+                { text: 'Asesoramiento personalizado', correct: true }
+            ],
+            tutor: 'Pensá en acompañamiento estratégico.',
+            explanation: 'El personal shopper realiza diagnóstico de estilo, planificación de compras y asesoramiento personalizado.'
+        },
+        {
+            type: 'text',
+            badge: 'Coherencia estilística',
+            title: 'Integración de prendas',
+            instruction: 'Describí cómo lograr coherencia estilística dentro del guardarropa.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                let c = 0;
+                if (v.includes('coherencia') || v.includes('estil') || v.includes('mediante')) c++;
+                if (v.includes('combinaciones') || v.includes('alineadas') || v.includes('estilo') || v.includes('personal')) c++;
+                return c >= 2;
+            },
+            tutor: 'Pensá en armonía entre prendas.',
+            explanation: 'La coherencia estilística se logra mediante combinaciones armónicas alineadas con el estilo personal.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Conceptos básicos',
+            title: 'Guardarropa y asesoramiento',
+            instruction: 'Marca afirmaciones correctas sobre guardarropa y personal shopper',
+            items: [
+                { text: 'El personal shopper solo acompaña compras impulsivas.', color: 'red' },
+                { text: 'La planificación mejora la funcionalidad del guardarropa.', color: 'green' },
+                { text: 'Un guardarropa funcional no requiere revisión.', color: 'red' },
+                { text: 'La organización favorece el aprovechamiento de prendas.', color: 'green' }
+            ],
+            tutor: 'Relacioná planificación, organización y asesoramiento.',
+            explanation: 'La planificación y organización mejoran la funcionalidad, y el personal shopper orienta estratégicamente.'
+        },
+        {
+            type: 'text',
+            badge: 'Síntesis conceptual',
+            title: 'Integración de fundamentos',
+            instruction: 'Redacta una breve síntesis sobre la importancia de organizar el guardarropa con asesoramiento profesional.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('Organizar') || v.includes('guardarropa')) &&
+                    (v.includes('asesoramiento') || v.includes('profesional') || v.includes('funcionalidad'))
+                );
+            },
+            tutor: 'ntegrará organización y estrategia.',
+            explanation: 'Organizar el guardarropa con asesoramiento profesional permite planificación estratégica y mayor funcionalidad.'
+        }
+    ],
+
+    // ===================== ANÁLISIS =====================
+    analisis: [
+        {
+            type: 'text',
+            badge: 'Acumulación vs funcionalidad',
+            title: 'Consumo desorganizado',
+            instruction: 'Analizá qué consecuencias puede generar acumular prendas sin planificación previa.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('acumulaci') || v.includes('planificaci')) &&
+                    (v.includes('funcionalidad') || v.includes('dificulta') || v.includes('requiere') || v.includes('organizaci') || v.includes('guardarropa'))
+                );
+            },
+            tutor: 'Pensá en espacio, uso real y coherencia.',
+            explanation: 'La acumulación sin planificación reduce la funcionalidad y dificulta la organización del guardarropa.'
+        },
+        {
+            type: 'text',
+            badge: 'Diagnóstico de estilo',
+            title: 'Evaluación profesional',
+            instruction: 'Argumenta por qué el diagnóstico de estilo es un paso clave antes de comprar nuevas prendas.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('diagn') || v.includes('estilo') || v.includes('orienta')) &&
+                    v.includes('selecci') &&
+                    (v.includes('evita') || v.includes('compras') || v.includes('guardarropa'))
+                );
+            },
+            tutor: 'Relacioná identidad con compra estratégica.',
+            explanation: 'El diagnóstico de estilo orienta la selección y evita compras incoherentes con el guardarropa.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Criterios de selección inteligente',
+            title: 'Evaluación previa a la compra',
+            instruction: 'Seleccioná criterios que deberían considerarse antes de adquirir una prenda.',
+            items: [
+                { text: 'Versatilidad', correct: true },
+                { text: 'Calidad', correct: true },
+                { text: 'Compatibilidad con prendas existentes', correct: true },
+                { text: 'Impulso momentáneo', correct: false }
+            ],
+            tutor: 'Pensá en integración con el guardarropa actual.',
+            explanation: 'La versatilidad, calidad y compatibilidad mejoran la selección estratégica de prendas.'
+        },
+        {
+            type: 'text',
+            badge: 'Intervención del personal shopper',
+            title: 'Valor agregado profesional',
+            instruction: 'Explica cómo la intervención del personal shopper puede optimizar el presupuesto destinado a vestimenta.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('asesoramiento') || v.includes('profesional')) &&
+                    (v.includes('optimiza') || v.includes('presupuesto') || v.includes('necesarias'))
+                );
+            },
+            tutor: 'Pensá en evitar compras innecesarias.',
+            explanation: 'El asesoramiento profesional optimiza el presupuesto al priorizar compras funcionales y necesarias.'
+        },
+        {
+    type: 'blanks',
+    badge: 'Planificación estratégica',
+    title: 'Decisión consciente',
+    instruction: 
+        'Completar la frase.<br><br>' +
+        '1. Una compra planificada mejora la __________ del guardarropa y evita la __________ innecesaria.<br>',
+    blanks: ['coherencia', 'acumulación'],
+    tutor: 'Pensá en orden y exceso.',
+    explanation: 'La planificación mejora la coherencia y evita acumulación innecesaria.'
+},
+        {
+            type: 'text',
+            badge: 'Revisión periódica',
+            title: 'Mantenimiento del guardarropa',
+            instruction: 'Justifica la importancia de revisar periódicamente el contenido del guardarropa.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('revisi') || v.includes('peri')) &&
+                    (v.includes('mantiene') || v.includes('organizaci') || v.includes('asegura') || v.includes('funcionalidad') || v.includes('guardarropa'))
+                );
+            },
+            tutor: 'Pensá en actualizar y descartar.',
+            explanation: 'La revisión periódica mantiene la organización y asegura la funcionalidad del guardarropa.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Errores frecuentes',
+            title: 'Gestión ineficiente',
+            instruction: 'Identifica prácticas que perjudican la organización del guardarropa.',
+            items: [
+                { text: 'Guardar prendas sin evaluar uso', correct: true },
+                { text: 'Planificar combinaciones', correct: false },
+                { text: 'Comprar sin diagnóstico previo', correct: true },
+                { text: 'Ignorar el estado de las prendas', correct: true }
+            ],
+            tutor: 'Pensá en desorden y falta de criterio.',
+            explanation: 'Guardar sin evaluar, comprar sin diagnóstico e ignorar el estado perjudican la organización y funcionalidad.'
+        },
+        {
+            type: 'text',
+            badge: 'Coherencia en combinaciones',
+            title: 'Integración visual',
+            instruction: 'Reflexiona sobre cómo la coherencia en combinaciones potencia el aprovechamiento del guardarropa.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('coherencia') || v.includes('combinaciones') || v.includes('aumenta')) &&
+                    (v.includes('aprovechamiento') || v.includes('versatilidad') || v.includes('obligatorio') || v.includes('guardarropa'))
+                );
+            },
+            tutor: 'Pensá en multiplicar opciones con menos prendas.',
+            explanation: 'La coherencia en combinaciones aumenta el aprovechamiento y la versatilidad del guardarropa.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Evaluación crítica',
+            title: 'Gestión del guardarropa',
+            instruction: 'Marca afirmaciones correctas sobre organización y asesoramiento',
+            items: [
+                { text: 'La planificación reduce compras innecesarias.', color: 'green' },
+                { text: 'La revisión periódica mejora la funcionalidad.', color: 'green' },
+                { text: 'El diagnóstico de estilo es irrelevante en la selección.', color: 'red' },
+                { text: 'La acumulación favorece la organización.', color: 'red' }
+            ],
+            tutor: 'Relacioná planificación, diagnóstico y funcionalidad.',
+            explanation: 'La planificación y revisión mejoran funcionalidad, mientras que la acumulación afecta a la organización.'
+        },
+        {
+            type: 'text',
+            badge: 'Integración crítica',
+            title: 'Consumo estratégico',
+            instruction: 'Elabora una conclusión breve sobre la importancia de consumir vestimenta de manera estratégica.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('Consumir') || v.includes('forma')) &&
+                    (v.includes('estrat') || v.includes('planificaci') || v.includes('guardarropa'))
+                );
+            },
+            tutor: 'Integra compra consciente y organización.',
+            explanation: 'Consumir de forma estratégica mediante planificación fortalece la organización y funcionalidad del guardarropa.'
+        }
+    ],
+    // ===================== ESCENARIOS =====================
+    escenarios: [
+        {
+            type: 'text',
+            badge: 'Compra impulsiva',
+            title: 'Impacto en el guardarropa',
+            instruction: 'Una persona adquiere varias prendas en oferta sin considerar su estilo ni combinaciones posibles. Analizá cómo puede afectar esta decisión a la funcionalidad del guardarropa.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    v.includes('compra') ||
+                    (
+                        (v.includes('impulsiva') || v.includes('reduce') || v.includes('combinaciones'))
+                    )    
+                );
+            },
+            tutor: 'Pensá en integración con prendas existentes.',
+            explanation: 'La compra impulsiva reduce la coherencia y afecta la funcionalidad del guardarropa al dificultar combinaciones.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Decisiones de compra',
+            title: 'Evaluación de criterios',
+            instruction: 'Marca afirmaciones correctas sobre selección estratégica de prendas.',
+            items: [
+                { text: 'La versatilidad mejora el aprovechamiento del guardarropa.', color: 'green' },
+                { text: 'Comprar por impulso garantiza la organización.', color: 'red' },
+                { text: 'La acumulación favorece la coherencia.', color: 'red' },
+                { text: 'El diagnóstico previo orienta la elección adecuada.', color: 'green' }
+            ],
+            tutor: 'Relacioná diagnóstico, versatilidad y coherencia.',
+            explanation: 'La versatilidad y el diagnóstico fortalecen la coherencia, mientras que la compra impulsiva afecta a la organización.'
+        },
+        {
+            type: 'text',
+            badge: 'Intervención profesional',
+            title: 'Asesoramiento personalizado',
+            instruction: 'Un cliente manifiesta tener muchas prendas pero no saber combinarlas. Explica cómo podría intervenir un personal shopper en esta situación.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('asesoramiento') || v.includes('profesional')) &&
+                    (v.includes('reorganiza') || v.includes('guardarropa') || v.includes('funcionales'))
+                );
+            },
+            tutor: 'Pensá en diagnóstico y planificación.',
+            explanation: 'El asesoramiento profesional reorganiza el guardarropa y planifica combinaciones funcionales.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Revisión del guardarropa',
+            title: 'Evaluación práctica',
+            instruction: 'Seleccioná acciones adecuadas al realizar una revisión completa del guardarropa.',
+            items: [
+                { text: 'Clasificar por categorías', correct: true },
+                { text: 'Evaluar estado y uso', correct: true },
+                { text: 'Descartar sin analizar', correct: false },
+                { text: 'Detectar prendas versátiles', correct: true }
+            ],
+            tutor: 'Pensá en orden y análisis de utilidad.',
+            explanation: 'Clasificar, evaluar estado y detectar versatilidad optimizan la organización del guardarropa.'
+        },
+        {
+            type: 'text',
+            badge: 'Presupuesto limitado',
+            title: 'Compra estratégica',
+            instruction: 'Ante un presupuesto reducido, analiza qué estrategia permitiría mejorar el guardarropa sin generar acumulación.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('presupuesto') || v.includes('limitado') || v.includes('prioriza')) &&
+                    (v.includes('selecci') || v.includes('estrat') || v.includes('funcionales'))
+                );
+            },
+            tutor: 'Pensá en calidad y versatilidad.',
+            explanation: 'Con presupuesto limitado se prioriza la selección estratégica de prendas versátiles y funcionales.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Organización y mantenimiento',
+            title: 'Conductas efectivas',
+            instruction: 'Marca afirmaciones correctas sobre mantenimiento del guardarropa',
+            items: [
+                { text: 'Ignorar el estado de las prendas favorece la organización.', color: 'red' },
+                { text: 'La acumulación sin criterio mejora la coherencia.', color: 'red' },
+                { text: 'La revisión periódica mejora la funcionalidad.', color: 'green' },
+                { text: 'La planificación facilita las combinaciones.', color: 'green' }
+            ],
+            tutor: 'Relacioná planificación, revisión y funcionalidad.',
+            explanation: 'La planificación y revisión sostienen funcionalidad, mientras que la acumulación sin criterio la perjudica.'
+        },
+        {
+            type: 'text',
+            badge: 'Cambio de estilo',
+            title: 'Ajuste del guardarropa',
+            instruction: 'Una persona redefine su estilo personal. Explica qué pasos debería seguir para adecuar su guardarropa a ese cambio.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('cambio') || v.includes('estilo')) &&
+                    (v.includes('requiere') || v.includes('diagn') || v.includes('reorganizaci') || v.includes('guardarropa'))
+                );
+            },
+            tutor: 'Pensá en evaluación y selección.',
+            explanation: 'El cambio de estilo requiere diagnóstico previo y reorganización estratégica del guardarropa.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Decisiones estratégicas',
+            title: 'Optimización de prendas',
+            instruction: 'Identificá decisiones que potencian el aprovechamiento del guardarropa.',
+            items: [
+                { text: 'Invertir en prendas versátiles', correct: true },
+                { text: 'Planificar combinaciones', correct: true },
+                { text: 'Comprar sin revisar stock', correct: false },
+                { text: 'Priorizar calidad', correct: true }
+            ],
+            tutor: 'Pensá en durabilidad y uso múltiple.',
+            explanation: 'Invertir en versatilidad, planificar combinaciones y priorizar calidad mejora aprovechamiento.'
+        },
+        {
+            type: 'text',
+            badge: 'Asesoramiento continuo',
+            title: 'Seguimiento profesional',
+            instruction: 'Considera un cliente que realizó una reorganización inicial. Explicá por qué el seguimiento profesional puede ser necesario.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('seguimiento') || v.includes('permite')) &&
+                    (v.includes('actualizar') || v.includes('guardarropa') || v.includes('nuevas')) &&
+                    (v.includes('necesidades') || v.includes('mantener') || v.includes('organizaci'))
+                );
+            },
+            tutor: 'Piensa en cambios de contexto y necesidades.',
+            explanation: 'El seguimiento permite actualizar el guardarropa según nuevas necesidades y mantener la organización.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Evaluación integral',
+            title: 'Gestión estratégica',
+            instruction: 'Marca afirmaciones correctas sobre gestión del guardarropa',
+            items: [
+                { text: 'La acumulación sin criterio mejora la organización.', color: 'red' },
+                { text: 'El diagnóstico mejora la selección de prendas.', color: 'green' },
+                { text: 'La planificación es innecesaria en compras.', color: 'red' },
+                { text: 'La versatilidad aumenta las combinaciones posibles.', color: 'green' }
+            ],
+            tutor: 'Relacioná diagnóstico, versatilidad y planificación.',
+            explanation: 'El diagnóstico y la planificación fortalecen la selección y organización, mientras que la acumulación la perjudica.'
+        }
+    ],
+
+    // ===================== PRÁCTICA =====================
+    practica: [
+        {
+            type: 'checklist',
+            badge: 'Plan de acción inicial',
+            title: 'Organización del guardarropa',
+            instruction: 'Seleccioná pasos adecuados para comenzar una reorganización completa del guardarropa.',
+            items: [
+                { text: 'Vaciar y clasificar por categorías', correct: true },
+                { text: 'Guardar todo sin revisar', correct: false },
+                { text: 'Evaluar estado y frecuencia de uso', correct: true },
+                { text: 'Definir objetivos de estilo', correct: true }
+            ],
+            tutor: 'Pensá en diagnóstico previo y orden estructurado.',
+            explanation: 'Clasificar, evaluar uso y definir objetivos permite reorganización estratégica y funcional.'
+        },
+        {
+            type: 'text',
+            badge: 'Priorización de prendas',
+            title: 'Selección consciente',
+            instruction: 'Indica qué criterios aplicarías para decidir qué prendas conservar y cuáles descartar.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('prioriza') || v.includes('funcionalidad') || v.includes('selecci') || v.includes('prendas'))
+                );
+            },
+            tutor: 'Considerará uso real y versatilidad.',
+            explanation: 'Se prioriza funcionalidad y versatilidad aplicando criterio en la selección de prendas.'
+        },
+        {
+         type: 'blanks',
+         badge: 'Compra planificada',
+         title: 'Decisión estratégica',
+         instruction: 
+        'Completá las frases.<br><br>' +
+        '1. Antes de comprar una prenda es necesario analizar su __________ y su nivel de __________ con el guardarropa actual.<br>',
+         blanks: ['versatilidad', 'compatibilidad'],
+         tutor: 'Pensá en integración con lo existente.',
+         explanation: 'Analizar la versatilidad y compatibilidad mejora la selección estratégica y evita acumulación.'
+},
+        {
+            type: 'traffic',
+            badge: 'Evaluación práctica',
+            title: 'Gestión eficiente',
+            instruction: 'Marca afirmaciones correctas sobre organización del guardarropa.',
+            items: [
+                { text: 'Definir objetivos facilita la planificación.', color: 'green' },
+                { text: 'La acumulación mejora la funcionalidad.', color: 'red' },
+                { text: 'Comprar sin evaluar el stock favorece la coherencia.', color: 'red' },
+                { text: 'Revisar el estado de las prendas optimiza el uso.', color: 'green' }
+            ],
+            tutor: 'Relacioná objetivos, revisión y funcionalidad.',
+            explanation: 'Definir objetivos y revisar prendas mejora planificación y funcionalidad del guardarropa.'
+        },
+        {
+            type: 'text',
+            badge: 'Planificación de combinaciones',
+            title: 'Aprovechamiento estratégico',
+            instruction: 'Desarrolla una propuesta breve para maximizar combinaciones con un número limitado de prendas.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('planificaci') || v.includes('combinaciones')) &&
+                    (v.includes('elecci') || v.includes('vers') || v.includes('multiplica') || v.includes('prendas'))
+                );
+            },
+            tutor: 'Pensá en prendas base y accesorios.',
+            explanation: 'La planificación de combinaciones y elección de prendas versátiles multiplica opciones con menos prendas.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Intervención del personal shopper',
+            title: 'Acompañamiento profesional',
+            instruction: 'Identifica acciones concretas que un personal shopper puede implementar en una asesoría práctica.',
+            items: [
+                { text: 'Comprar sin planificación', correct: false },
+                { text: 'Realizar diagnóstico de estilo', correct: true },
+                { text: 'Organizar el guardarropa', correct: true },
+                { text: 'Diseñar lista estratégica de compras', correct: true }
+            ],
+            tutor: 'Pensá en planificación y acompañamiento estratégico.',
+            explanation: 'El diagnóstico, la organización y la lista estratégica optimizan el asesoramiento profesional.'
+        },
+        {
+            type: 'text',
+            badge: 'Optimización del presupuesto',
+            title: 'Inversión inteligente',
+            instruction: 'Fundamenta cómo invertir en prendas clave puede mejorar el rendimiento del guardarropa.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('Invertir') || v.includes('calidad') || v.includes('mejora')) &&
+                    (v.includes('rendimiento') || v.includes('durabilidad') || v.includes('guardarropa') || v.includes('plazo'))
+                );
+            },
+            tutor: 'Pensá en durabilidad y uso frecuente.',
+            explanation: 'Invertir en calidad mejora rendimiento y durabilidad del guardarropa a largo plazo.'
+        },
+        {
+            type: 'traffic',
+            badge: 'Aplicación estratégica',
+            title: 'Gestión consciente',
+            instruction: 'Marca afirmaciones correctas sobre consumo inteligente',
+            items: [
+                { text: 'La planificación mejora la coherencia del guardarropa.', color: 'green' },
+                { text: 'La versatilidad aumenta las opciones de uso.', color: 'green' },
+                { text: 'La compra impulsiva optimiza el presupuesto.', color: 'red' },
+                { text: 'Ignorar el diagnóstico favorece a la organización.', color: 'red' }
+            ],
+            tutor: 'Relacioná planificación, versatilidad y coherencia.',
+            explanation: 'La planificación y versatilidad fortalecen la coherencia, mientras que la compra impulsiva la debilita.'
+        },
+        {
+            type: 'text',
+            badge: 'Seguimiento personal',
+            title: 'Mantenimiento continuo',
+            instruction: 'Propone una rutina breve para mantener organizado el guardarropa durante el año.',
+            validation: (raw) => {
+                const v = normalizar(raw);
+                return (
+                    (v.includes('revisi') || v.includes('peri') || v.includes('estacional') || v.includes('mantenimiento'))
+                );
+            },
+            tutor: 'Considerá frecuencia y actualización.',
+            explanation: 'Una revisión periódica y actualización estacional sostienen organización y mantenimiento.'
+        },
+        {
+            type: 'checklist',
+            badge: 'Evaluación final',
+            title: 'Gestión integral',
+            instruction: 'Seleccioná afirmaciones correctas sobre gestión estratégica del guardarropa.',
+            items: [
+                { text: 'La acumulación fortalece organización', correct: false },
+                { text: 'El diagnóstico mejora la selecci', correct: true },
+                { text: 'La versatilidad optimiza combinaciones', correct: true },
+                { text: 'La planificación reduce compras innecesarias', correct: true }
+            ],
+            tutor: 'Revisa conceptos de diagnóstico y planificación.',
+            explanation: 'El diagnóstico, la versatilidad y la planificación fortalecen la organización y funcionalidad del guardarropa.'
+        }
+    ]
+};
+
+        let currentModule = '';
+        let currentIndex = 0;
+        let attemptCount = 0;
+        let lastAudioModule = null;
+
+        // ===== MAPEO DE MÓDULOS A AUDIOS =====
+        const moduloAudioMap = {
+            'sintesis': 'mensaje1',
+            'analisis': 'mensaje2',
+            'escenarios': 'mensaje3',
+            'practica': 'mensaje4'
+        };
+
+        function startModule(id) {
+            playSound('click');
+            currentModule = id;
+            currentIndex = 0;
+            attemptCount = 0;
+            lastAudioModule = id;
+
+            // Reproducir el audio del módulo correspondiente
+            const audioKey = moduloAudioMap[id];
+            if (audioKey) {
+                playAudio(audioKey);
+            }
+
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('activityScreen').classList.add('active');
+
+            setTimeout(loadActivity, 300);
+        }
+
+        function loadActivity() {
+            attemptCount = 0;
+
+            if (currentIndex >= modules[currentModule].length) {
+                // Reproducir "lolograste.mp3" al terminar TODAS las preguntas
+                playAudio('lolograste');
+                playSound('success');
+                alert('¡Excelente! Completaste este bloque.');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+                return;
+            }
+
+            const data = modules[currentModule][currentIndex];
+            const container = document.getElementById('activityContainer');
+
+            const msg = `Pregunta ${currentIndex + 1} de ${modules[currentModule].length}: ${data.tutor}`;
+            document.getElementById('tutorMessage').innerText = msg;
+
+            let html = `<span class="act-badge">${data.badge}</span>
+                        <h2 class="act-title">${data.title}</h2>
+                        <p class="act-instruction">${data.instruction}</p>`;
+
+            if (data.type === 'text') {
+                html += `<textarea id="txtInput" class="student-input" placeholder="Escribe tu respuesta con tus palabras..."></textarea>`;
+            } else if (data.type === 'blanks') {
+                html += `<div style="font-size:1.2rem; line-height:2.5;">`;
+                data.blanks.forEach((b, i) => {
+                    html += `${i + 1}. <input type="text" class="fill-input" data-ans="${b}"> <br>`;
+                });
+                html += `</div>`;
+            } else if (data.type === 'traffic') {
+                data.items.forEach((item, i) => {
+                    html += `<div class="traffic-row" id="row-${i}">
+                                <span>${item.text}</span>
+                                <div style="display:flex; gap:10px;">
+                                    <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                                    <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                    <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                </div>
+                            </div>`;
+                });
+            } else if (data.type === 'checklist') {
+                data.items.forEach((item) => {
+                    html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                                <div class="check-box"></div>
+                                <span>${item.text}</span>
+                            </div>`;
+                });
+            }
+
+            html += `<div id="feedback" class="feedback-area"></div>
+                     <button id="btnCheck" class="btn-action" onclick="validate()">Verificar respuesta</button>
+                     <button class="btn-action btn-back" onclick="location.reload()">Salir al menú</button>`;
+
+            container.innerHTML = html;
+            wireUiSounds();
+        }
+
+        let trafficAns = {};
+
+        function selTraffic(idx, color) {
+            trafficAns[idx] = color;
+            const row = document.getElementById(`row-${idx}`);
+            row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+            row.querySelector(`.bg-${color}`).classList.add('active');
+            playSound('click');
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('selected');
+            el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : '';
+
+            if (el.classList.contains('selected')) {
+                el.style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.color = 'white';
+            } else {
+                el.style.borderColor = 'transparent';
+                el.querySelector('.check-box').style.background = 'transparent';
+                el.querySelector('.check-box').style.borderColor = '#ccc';
+            }
+
+            playSound('click');
+        }
+
+        function validate() {
+            const data = modules[currentModule][currentIndex];
+            const feedback = document.getElementById('feedback');
+            let isCorrect = false;
+
+            if (data.type === 'text') {
+                const val = document.getElementById('txtInput').value;
+                isCorrect = data.validation(val);
+            } else if (data.type === 'blanks') {
+                const inputs = document.querySelectorAll('.fill-input');
+                let hits = 0;
+                inputs.forEach(inp => {
+                    const v = normalizar(inp.value);
+                    const ans = normalizar(inp.dataset.ans);
+                    if (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length))))) hits++;
+                });
+                isCorrect = (hits === data.blanks.length);
+            } else if (data.type === 'traffic') {
+                let hits = 0;
+                data.items.forEach((item, i) => { if (trafficAns[i] === item.color) hits++; });
+                isCorrect = (hits === data.items.length);
+            } else if (data.type === 'checklist') {
+                let correct = true;
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    const sel = item.classList.contains('selected');
+                    const should = item.dataset.correct === 'true';
+                    if (sel !== should) correct = false;
+                });
+                isCorrect = correct;
+            }
+
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                playAudio('correcto');
+                playSound('success');
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>¡Muy bien!</strong><br>${data.explanation}`;
+                document.getElementById('btnCheck').innerText = 'Siguiente pregunta →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            } else {
+                attemptCount++;
+
+                if (attemptCount < 2) {
+                    playAudio('error1');
+                    feedback.className = 'feedback-area feedback-retry';
+                    feedback.innerHTML = `<strong>Buen intento.</strong> Revisá tu respuesta. Pista: ${data.tutor}`;
+                } else {
+                    playAudio('error2');
+                    feedback.className = 'feedback-area feedback-fail';
+                    feedback.innerHTML = `<strong>No pasa nada, aprendamos juntos:</strong><br>${data.explanation}`;
+                    document.getElementById('btnCheck').innerText = 'Entendido, continuar →';
+                    document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+                }
+            }
+        }
+
+        function replayTutorMessage() {
+            // Replay del último audio de módulo reproducido
+            if (lastAudioModule) {
+                const audioKey = moduloAudioMap[lastAudioModule];
+                if (audioKey) {
+                    playAudio(audioKey);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
